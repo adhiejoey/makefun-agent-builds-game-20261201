@@ -1,0 +1,28 @@
+// Entry program for the make.fun bounty "The agent builds a game from one prompt".
+// Node 22, standard library only. It does one thing: copy POST.json from the
+// repository root into the output directory, so the gate can read the X post
+// address this entry hands in. The entry itself is the post: a video of an AI
+// coding agent (Antigravity CLI) building the browser game Star Catcher from a
+// single prompt, posted natively on X with make.fun / @makefunai and the play
+// code in its text. The house reads the post's views and interactions from X;
+// nothing this program writes about the post is scored.
+//
+// Local rehearsal, the same way the grader runs it:
+//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// Afterwards out/POST.json is byte for byte this repository's POST.json.
+
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+// In the grader's container these are /bot and /output; outside it the
+// environment variables stand in for them, defaulting to the same paths.
+const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+mkdirSync(OUTPUT_DIR, { recursive: true });
+try {
+  copyFileSync(join(BOT_DIR, 'POST.json'), join(OUTPUT_DIR, 'POST.json'));
+} catch (err) {
+  console.error(`Could not copy POST.json out of ${BOT_DIR}: ${(err as Error).message}`);
+  process.exit(1);
+}
